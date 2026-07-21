@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MARÉ – Circulações Atlânticas</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+
+  <style>
+    /* ===== RESET ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', 'Montserrat', sans-serif;
+      background-color: #0a0a1a;
+      color: #2C1E16;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ===== CANVAS DE FUNDO ===== */
+    #glcanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: -1;
+      background: #0a0a1a;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ===== CORES ===== */
+    :root {
+      --terracota: #C45A3C;
+      --vermelho: #B33939;
+      --amarelo: #E6B83D;
+      --laranja: #E67E22;
+      --azul-profundo: #1B3B5C;
+      --verde-aguacate: #6A8D73;
+      --creme: #FDF8F2;
+      --carvao: #2C1E16;
+      --branco: #FFFFFF;
+      --bege: #F0E3D0;
+      --sombra: 0 8px 32px rgba(44, 30, 22, 0.12);
+      --sombra-hover: 0 16px 48px rgba(44, 30, 22, 0.20);
+    }
+
+    /* ===== TIPOGRAFIA ===== */
+    h1, h2, h3, h4 {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      color: var(--carvao);
+    }
+
+    h2 {
+      font-size: 2.8rem;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.5px;
+    }
+
+    h2 .highlight {
+      color: var(--terracota);
+    }
+
+    .subtitle {
+      font-size: 1.2rem;
+      color: #5A4A3A;
+      font-weight: 300;
+      margin-bottom: 2rem;
+      max-width: 750px;
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--terracota);
+      border-bottom: 3px solid var(--amarelo);
+      padding-bottom: 6px;
+      margin-bottom: 1rem;
+    }
+
+    /* ===== SEÇÕES COM FUNDO TRANSLÚCIDO (MAIS CLARO E SEM DESFOQUE) ===== */
+    section {
+      padding: 100px 0 80px;
+      position: relative;
+      z-index: 1;
+    }
+
+    section#sobre {
+      padding-top: 120px;
+    }
+
+    .section-light {
+      background: rgba(255, 255, 255, 0.45); /* mais transparente */
+      backdrop-filter: blur(2px); /* desfoque mínimo */
+      -webkit-backdrop-filter: blur(2px);
+      border-bottom: 1px solid rgba(255,255,255,0.3);
+    }
+
+    .section-dark {
+      background: rgba(44, 30, 22, 0.55);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      border-top: 6px solid var(--terracota);
+      border-bottom: 6px solid var(--terracota);
+      color: #f0e8e0;
+    }
+
+    .section-dark h2,
+    .section-dark .subtitle,
+    .section-dark .section-tag,
+    .section-dark .line-card,
+    .section-dark .card-modern,
+    .section-dark .pub-item,
+    .section-dark .timeline-item .content,
+    .section-dark .stat-item {
+      color: #f0e8e0;
+    }
+    .section-dark .card-modern,
+    .section-dark .line-card,
+    .section-dark .pub-item,
+    .section-dark .stat-item {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(2px);
+      border-color: rgba(255,255,255,0.15);
+    }
+    .section-dark .card-modern h3,
+    .section-dark .line-card h3,
+    .section-dark .pub-item .title {
+      color: #fff;
+    }
+    .section-dark .card-modern p,
+    .section-dark .line-card p,
+    .section-dark .pub-item .meta {
+      color: #ddd;
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      height: 100vh;
+      min-height: 500px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 0;
+      background: transparent;
+      pointer-events: none;
+    }
+    .hero * {
+      pointer-events: auto;
+    }
+
+    /* ===== NAVBAR ===== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 14px 40px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      z-index: 1000;
+      background: rgba(27, 59, 92, 0.25);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border-bottom: 1px solid rgba(255,255,255,0.15);
+      transition: background 0.3s ease;
+    }
+
+    .navbar.scrolled {
+      background: rgba(27, 59, 92, 0.92);
+      box-shadow: 0 4px 30px rgba(0,0,0,0.15);
+    }
+
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .nav-links a {
+      color: rgba(255,255,255,0.85);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 40px;
+      transition: all 0.25s ease;
+      cursor: pointer;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover {
+      color: #fff;
+      background: rgba(255,255,255,0.08);
+      border-color: rgba(255,255,255,0.15);
+      transform: translateY(-1px);
+    }
+
+    .nav-links a.active {
+      color: #fff;
+      background: rgba(230, 184, 61, 0.2);
+      border-color: var(--amarelo);
+    }
+
+    .btn-explorar {
+      background: var(--terracota) !important;
+      color: var(--branco) !important;
+      padding: 6px 20px !important;
+      border-radius: 40px !important;
+      font-weight: 700 !important;
+      border: 2px solid var(--amarelo) !important;
+      box-shadow: 0 4px 16px rgba(196, 90, 60, 0.3);
+      transition: all 0.3s ease !important;
+    }
+    .btn-explorar:hover {
+      background: var(--amarelo) !important;
+      color: var(--carvao) !important;
+      transform: scale(1.05) !important;
+      box-shadow: 0 8px 32px rgba(230, 184, 61, 0.5) !important;
+    }
+
+    .btn-conhecer {
+      background: transparent !important;
+      color: white !important;
+      padding: 6px 20px !important;
+      border-radius: 40px !important;
+      font-weight: 600 !important;
+      border: 1.5px solid rgba(255,255,255,0.5) !important;
+      transition: all 0.3s ease !important;
+    }
+    .btn-conhecer:hover {
+      background: rgba(255,255,255,0.12) !important;
+      border-color: white !important;
+      transform: scale(1.05) !important;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: transparent;
+      border: none;
+      color: white;
+      font-size: 1.8rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      margin-left: auto;
+    }
+
+    /* ===== DEMAIS ESTILOS ===== */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .about-text p {
+      font-size: 1.15rem;
+      color: #3A2A1E;
+      margin-bottom: 20px;
+      font-weight: 300;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      margin-top: 30px;
+    }
+
+    .stat-item {
+      background: rgba(255,255,255,0.7);
+      backdrop-filter: blur(2px);
+      padding: 24px 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+      text-align: center;
+      border-bottom: 4px solid var(--amarelo);
+      transition: transform 0.3s;
+    }
+    .stat-item:hover { transform: translateY(-6px); }
+    .stat-item .number {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 2.8rem;
+      font-weight: 700;
+      color: var(--azul-profundo);
+    }
+    .stat-item .label {
+      font-size: 0.9rem;
+      color: #5A4A3A;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .about-image {
+      background: url('https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800&q=80') center/cover;
+      border-radius: 24px;
+      min-height: 350px;
+      box-shadow: 0 24px 64px rgba(27,59,92,0.15);
+      transition: transform 0.6s;
+    }
+    .about-image:hover { transform: scale(1.01); }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 30px;
+      margin-top: 40px;
+    }
+
+    .card-modern {
+      background: rgba(255,255,255,0.7);
+      backdrop-filter: blur(2px);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: var(--sombra);
+      border: 1px solid rgba(255,255,255,0.9);
+      transition: all 0.35s;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-modern:hover {
+      transform: translateY(-12px);
+      box-shadow: var(--sombra-hover);
+      border-color: var(--amarelo);
+    }
+
+    .card-modern .icon {
+      font-size: 2.2rem;
+      color: var(--terracota);
+      background: rgba(196, 90, 60, 0.08);
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+    }
+
+    .card-modern h3 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.4rem;
+      color: var(--carvao);
+      margin: 8px 0 4px;
+    }
+
+    .card-modern p {
+      color: #4A3A2E;
+      font-weight: 300;
+      font-size: 0.95rem;
+      flex: 1;
+    }
+
+    .card-modern .btn-card {
+      margin-top: 8px;
+      color: var(--terracota);
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: gap 0.3s;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .card-modern .btn-card i { transition: transform 0.3s; }
+    .card-modern .btn-card:hover i { transform: translateX(6px); }
+
+    .lines-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 36px;
+      margin-top: 40px;
+    }
+
+    .line-card {
+      background: rgba(255,255,255,0.7);
+      backdrop-filter: blur(2px);
+      border-radius: 24px;
+      padding: 36px 32px;
+      box-shadow: var(--sombra);
+      border-bottom: 6px solid var(--amarelo);
+      transition: all 0.4s;
+    }
+    .line-card:hover {
+      box-shadow: var(--sombra-hover);
+      transform: translateY(-6px);
+    }
+    .line-card .icon {
+      font-size: 2.8rem;
+      color: var(--terracota);
+      margin-bottom: 12px;
+      background: #FDF0E8;
+      display: inline-block;
+      padding: 12px 16px;
+      border-radius: 16px;
+    }
+    .line-card h3 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--carvao);
+      margin-bottom: 10px;
+    }
+    .line-card p {
+      color: #4A3A2E;
+      margin-bottom: 16px;
+    }
+    .line-card .keywords {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .line-card .keywords span {
+      background: #FDF0E8;
+      padding: 4px 16px;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--terracota);
+      border: 1px solid var(--amarelo);
+    }
+    .line-card .researchers {
+      font-size: 0.95rem;
+      color: var(--azul-profundo);
+      font-weight: 500;
+    }
+    .line-card .researchers i {
+      color: var(--terracota);
+      margin-right: 6px;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 30px;
+      margin-top: 40px;
+    }
+
+    .team-card {
+      background: rgba(255,255,255,0.7);
+      backdrop-filter: blur(2px);
+      border-radius: 20px;
+      padding: 28px 20px 24px;
+      text-align: center;
+      box-shadow: var(--sombra);
+      transition: all 0.3s;
+      border: 1px solid var(--bege);
+    }
+    .team-card:hover {
+      transform: translateY(-10px);
+      box-shadow: var(--sombra-hover);
+      border-color: var(--amarelo);
+    }
+    .team-card .avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: var(--bege);
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      color: var(--terracota);
+      border: 4px solid var(--amarelo);
+    }
+    .team-card .avatar i { font-size: 2.8rem; }
+
+    .team-card h4 {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .team-card .role {
+      font-size: 0.85rem;
+      color: var(--terracota);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .team-card .inst {
+      font-size: 0.8rem;
+      color: #7A6A5A;
+      margin-bottom: 12px;
+    }
+
+    .team-social a {
+      color: #7A6A5A;
+      margin: 0 6px;
+      font-size: 1rem;
+      transition: color 0.2s;
+    }
+    .team-social a:hover { color: var(--terracota); }
+
+    .pub-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .pub-filters button {
+      padding: 10px 26px;
+      border-radius: 50px;
+      border: 2px solid var(--bege);
+      background: transparent;
+      font-weight: 600;
+      color: #3A2A1E;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 0.9rem;
+      font-family: 'Poppins', sans-serif;
+    }
+    .pub-filters button:hover,
+    .pub-filters button.active {
+      background: var(--terracota);
+      color: var(--branco);
+      border-color: var(--terracota);
+      box-shadow: 0 4px 12px rgba(196, 90, 60, 0.3);
+    }
+    .pub-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .pub-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 28px;
+      background: rgba(255,255,255,0.7);
+      backdrop-filter: blur(2px);
+      border-radius: 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+      border-left: 6px solid var(--amarelo);
+      transition: all 0.3s;
+    }
+    .pub-item:hover {
+      background: #FDF8F2;
+      transform: translateX(6px);
+    }
+    .pub-item .info .title {
+      font-weight: 600;
+      color: var(--carvao);
+    }
+    .pub-item .info .meta {
+      font-size: 0.85rem;
+      color: #7A6A5A;
+    }
+    .pub-item .badge {
+      background: var(--azul-profundo);
+      color: white;
+      padding: 4px 18px;
+      border-radius: 30px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .timeline-wrapper {
+      overflow-x: auto;
+      padding: 40px 0 20px;
+      scroll-snap-type: x mandatory;
+      display: flex;
+      gap: 0;
+      position: relative;
+    }
+
+    .timeline-wrapper::-webkit-scrollbar { height: 6px; }
+    .timeline-wrapper::-webkit-scrollbar-track { background: #e0e7ed; border-radius: 10px; }
+    .timeline-wrapper::-webkit-scrollbar-thumb { background: var(--terracota); border-radius: 10px; }
+
+    .timeline-item {
+      flex: 0 0 300px;
+      scroll-snap-align: start;
+      padding: 0 20px;
+      position: relative;
+      border-left: 3px dashed rgba(27,59,92,0.2);
+    }
+
+    .timeline-item:first-child { border-left: none; }
+
+    .timeline-item .year {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 2.8rem;
+      font-weight: 700;
+      color: var(--azul-profundo);
+      background: rgba(255,255,255,0.5);
+      backdrop-filter: blur(2px);
+      display: inline-block;
+      padding: 0 20px 0 0;
+    }
+
+    .timeline-item .content {
+      background: rgba(255,255,255,0.7);
+      backdrop-filter: blur(2px);
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.04);
+      margin-top: 12px;
+      border-top: 4px solid var(--amarelo);
+      transition: all 0.3s;
+    }
+    .timeline-item .content:hover { box-shadow: 0 12px 40px rgba(0,0,0,0.08); }
+
+    .partners-carousel {
+      overflow: hidden;
+      background: rgba(255,255,255,0.3);
+      backdrop-filter: blur(2px);
+      padding: 20px 0;
+      border-top: 1px solid #eef2f5;
+      border-bottom: 1px solid #eef2f5;
+      margin-top: 40px;
+    }
+    .partners-track {
+      display: flex;
+      width: max-content;
+      animation: slidePartners 30s linear infinite;
+      gap: 60px;
+      align-items: center;
+    }
+    .partners-track .partner-item {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--azul-profundo);
+      opacity: 0.6;
+      transition: opacity 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .partners-track .partner-item i {
+      color: var(--terracota);
+      font-size: 1.6rem;
+    }
+    .partners-track .partner-item:hover {
+      opacity: 1;
+    }
+    @keyframes slidePartners {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    footer {
+      background: rgba(44, 30, 22, 0.92);
+      backdrop-filter: blur(8px);
+      color: rgba(255,255,255,0.75);
+      padding: 60px 40px 30px;
+      border-top: 8px solid var(--terracota);
+      position: relative;
+      z-index: 1;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 40px;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .footer-grid h4 {
+      color: white;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 16px;
+    }
+    .footer-grid h4 i {
+      color: var(--amarelo);
+      margin-right: 8px;
+    }
+
+    .footer-grid a {
+      color: rgba(255,255,255,0.6);
+      text-decoration: none;
+      display: block;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      transition: color 0.2s;
+      cursor: pointer;
+    }
+    .footer-grid a:hover { color: white; }
+
+    .footer-description {
+      font-size: 0.9rem;
+      max-width: 300px;
+      margin-top: 10px;
+    }
+
+    .footer-social {
+      display: flex;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .footer-social a {
+      color: rgba(255,255,255,0.6);
+      font-size: 1.2rem;
+      transition: color 0.2s;
+      display: inline-block;
+    }
+    .footer-social a:hover { color: var(--amarelo); }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 30px;
+      margin-top: 40px;
+      max-width: 1280px;
+      margin-left: auto;
+      margin-right: auto;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s cubic-bezier(0.2, 0.9, 0.3, 1),
+                  transform 0.8s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ===== RESPONSIVIDADE ===== */
+    @media (max-width: 1024px) {
+      .about-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .nav-links { gap: 4px; }
+      .nav-links a { font-size: 0.75rem; padding: 4px 10px; }
+    }
+
+    @media (max-width: 768px) {
+      .navbar { padding: 12px 20px; flex-wrap: wrap; justify-content: space-between; }
+      .menu-toggle { display: block; }
+
+      .nav-links {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        background: rgba(27,59,92,0.97);
+        padding: 20px;
+        border-radius: 16px;
+        margin-top: 12px;
+        gap: 10px;
+        backdrop-filter: blur(12px);
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a { width: 100%; text-align: center; padding: 10px 16px !important; }
+      .btn-explorar, .btn-conhecer { width: 100% !important; text-align: center; }
+
+      .hero {
+        min-height: 400px;
+        height: 60vh;
+      }
+
+      h2 { font-size: 2.2rem; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .cards-grid { grid-template-columns: 1fr 1fr; }
+      .team-grid { grid-template-columns: 1fr 1fr; }
+      .lines-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+      section { padding: 80px 0 60px; }
+      section#sobre { padding-top: 100px; }
+    }
+
+    @media (max-width: 480px) {
+      .cards-grid { grid-template-columns: 1fr; }
+      .team-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .hero { min-height: 300px; height: 50vh; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== CANVAS WEBGL (FUNDO) ===== -->
+  <canvas id="glcanvas"></canvas>
+
+  <!-- ===== MENU ===== -->
+  <nav class="navbar" id="navbar">
+    <button class="menu-toggle" onclick="toggleMenu()" aria-label="Menu">
+      <i class="fas fa-bars"></i>
+    </button>
+    <ul class="nav-links" id="navLinks">
+      <li><a onclick="navigateTo('top')" data-section="top" class="active">Início</a></li>
+      <li><a onclick="navigateTo('sobre')" data-section="sobre">Sobre</a></li>
+      <li><a onclick="navigateTo('linhas')" data-section="linhas">Linhas</a></li>
+      <li><a onclick="navigateTo('projetos')" data-section="projetos">Projetos</a></li>
+      <li><a onclick="navigateTo('publicacoes')" data-section="publicacoes">Publicações</a></li>
+      <li><a onclick="navigateTo('equipe')" data-section="equipe">Equipe</a></li>
+      <li><a onclick="navigateTo('parceiros')" data-section="parceiros">Parceiros</a></li>
+      <li><a onclick="navigateTo('noticias')" data-section="noticias">Notícias</a></li>
+      <li><a onclick="navigateTo('eventos')" data-section="eventos">Eventos</a></li>
+      <li><a onclick="navigateTo('contato')" data-section="contato">Contato</a></li>
+      <li><a onclick="navigateTo('sobre')" class="btn-explorar"><i class="fas fa-people-arrows"></i> Conheça o Grupo</a></li>
+      <li><a onclick="navigateTo('publicacoes')" class="btn-conhecer"><i class="fas fa-book-open"></i> Publicações</a></li>
+    </ul>
+  </nav>
+
+  <!-- ===== HERO - SEM TEXTO (apenas para exibir o canvas) ===== -->
+  <section class="hero" id="top">
+    <!-- O canvas aparece como fundo; nenhum texto necessário -->
+  </section>
+
+  <!-- ===== SOBRE ===== -->
+  <section id="sobre" class="section-light">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-text">
+          <span class="section-tag">Quem Somos</span>
+          <h2>Pesquisa, Memória e <span class="highlight">Transformação Social</span></h2>
+          <p>O Grupo de Pesquisa MARÉ, criado em 2024 na Universidade Estadual de Santa Cruz (UESC), investiga as dinâmicas históricas, culturais e políticas que conectam as Américas e as Áfricas, promovendo conhecimento crítico e valorização das memórias afro-atlânticas.</p>
+          <p>Com uma abordagem interdisciplinar e transatlântica, o MARÉ reúne pesquisadores comprometidos com a produção de conhecimento que dialogue com as demandas contemporâneas por justiça social, equidade e reconhecimento.</p>
+          <div class="stats-grid">
+            <div class="stat-item"><div class="number">2</div><div class="label">Linhas de Pesquisa</div></div>
+            <div class="stat-item"><div class="number">10+</div><div class="label">Pesquisadores</div></div>
+            <div class="stat-item"><div class="number">2024</div><div class="label">Ano de Fundação</div></div>
+            <div class="stat-item"><div class="number">UESC</div><div class="label">Instituição Sede</div></div>
+          </div>
+        </div>
+        <div class="about-image" style="background-image: url('https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800&q=80');"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== LINHAS DE PESQUISA ===== -->
+  <section id="linhas" class="section-dark">
+    <div class="container">
+      <span class="section-tag">Pesquisa</span>
+      <h2>Linhas de <span class="highlight">Investigação</span></h2>
+      <p class="subtitle">Nossas pesquisas estão organizadas em duas linhas principais que abordam as conexões atlânticas sob diferentes perspectivas.</p>
+      <div class="lines-grid">
+        <div class="line-card reveal">
+          <div class="icon"><i class="fas fa-paint-brush"></i></div>
+          <h3>Cultura, Arte, Política e suas circulações atlânticas</h3>
+          <p>Investiga as expressões culturais, artísticas e políticas que circulam no espaço atlântico, analisando como essas manifestações produzem sentidos, identidades e resistências.</p>
+          <div class="keywords">
+            <span>Cultura afro-atlântica</span>
+            <span>Arte e política</span>
+            <span>Identidades diaspóricas</span>
+            <span>Memória social</span>
+          </div>
+          <div class="researchers"><i class="fas fa-user-graduate"></i> Laila Brichta (Líder) · [a definir]</div>
+        </div>
+        <div class="line-card reveal">
+          <div class="icon"><i class="fas fa-fist-raised"></i></div>
+          <h3>Política, Movimentos Sociais e suas conexões atlânticas</h3>
+          <p>Estuda os processos políticos, as organizações sociais e os movimentos de resistência que se articulam em redes transatlânticas, com foco em lutas por direitos, cidadania e justiça social.</p>
+          <div class="keywords">
+            <span>Movimentos sociais</span>
+            <span>Política comparada</span>
+            <span>Ativismo transnacional</span>
+            <span>Relações raciais</span>
+          </div>
+          <div class="researchers"><i class="fas fa-user-graduate"></i> [a definir]</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PROJETOS (Timeline) ===== -->
+  <section id="projetos" class="section-light">
+    <div class="container">
+      <span class="section-tag">Projetos</span>
+      <h2>Pesquisas em <span class="highlight">Andamento</span></h2>
+      <p class="subtitle">Conheça os projetos de pesquisa desenvolvidos pelo MARÉ.</p>
+      <div class="timeline-wrapper">
+        <div class="timeline-item">
+          <div class="year">2024</div>
+          <div class="content">
+            <h4>Circulação Cultural no Atlântico Sul</h4>
+            <p>Mapeamento de rotas e intercâmbios artísticos entre Brasil e África.</p>
+            <span style="font-size:0.8rem; color:var(--terracota);">Status: Em andamento</span>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="year">2025</div>
+          <div class="content">
+            <h4>Movimentos Sociais e Direitos</h4>
+            <p>Análise comparada de organizações negras no Brasil e em Angola.</p>
+            <span style="font-size:0.8rem; color:var(--terracota);">Status: Iniciado</span>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="year">2026</div>
+          <div class="content">
+            <h4>Memória e Patrimônio Afro</h4>
+            <p>Levantamento de acervos históricos em comunidades quilombolas.</p>
+            <span style="font-size:0.8rem; color:var(--terracota);">Status: Planejado</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PUBLICAÇÕES ===== -->
+  <section id="publicacoes" class="section-dark">
+    <div class="container">
+      <span class="section-tag">Produção</span>
+      <h2>Publicações <span class="highlight">Científicas</span></h2>
+      <p class="subtitle">Acompanhe a produção bibliográfica do grupo, organizada por categorias e com filtros dinâmicos.</p>
+
+      <div class="pub-filters">
+        <button class="active" data-filter="all">Todos</button>
+        <button data-filter="artigo">Artigos</button>
+        <button data-filter="livro">Livros</button>
+        <button data-filter="capitulo">Capítulos</button>
+        <button data-filter="tese">Teses/Dissertações</button>
+      </div>
+
+      <div class="pub-list" id="pubList">
+        <!-- Renderizado via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== EQUIPE ===== -->
+  <section id="equipe" class="section-light">
+    <div class="container">
+      <span class="section-tag">Pessoas</span>
+      <h2>Nossa <span class="highlight">Equipe</span></h2>
+      <p class="subtitle">Conheça os pesquisadores, estudantes e colaboradores que integram o MARÉ.</p>
+      <div class="team-grid">
+        <div class="team-card reveal">
+          <div class="avatar"><i class="fas fa-user-tie"></i></div>
+          <h4>Laila Brichta</h4>
+          <div class="role">Líder · Doutora em História</div>
+          <div class="inst">Pesquisadora em história atlântica</div>
+          <div class="team-social">
+            <a href="#"><i class="fas fa-graduation-cap"></i></a>
+            <a href="#"><i class="fab fa-orcid"></i></a>
+            <a href="#"><i class="fas fa-envelope"></i></a>
+          </div>
+        </div>
+        <div class="team-card reveal">
+          <div class="avatar"><i class="fas fa-user"></i></div>
+          <h4>Pesquisador 1</h4>
+          <div class="role">Colaborador</div>
+          <div class="inst">Especialista em movimentos sociais</div>
+          <div class="team-social">
+            <a href="#"><i class="fas fa-graduation-cap"></i></a>
+            <a href="#"><i class="fab fa-orcid"></i></a>
+          </div>
+        </div>
+        <div class="team-card reveal">
+          <div class="avatar"><i class="fas fa-user-graduate"></i></div>
+          <h4>Estudante 1</h4>
+          <div class="role">Mestranda</div>
+          <div class="inst">Arte e identidade nas rotas atlânticas</div>
+          <div class="team-social">
+            <a href="#"><i class="fas fa-graduation-cap"></i></a>
+          </div>
+        </div>
+        <div class="team-card reveal">
+          <div class="avatar"><i class="fas fa-user-graduate"></i></div>
+          <h4>Estudante 2</h4>
+          <div class="role">Iniciação Científica</div>
+          <div class="inst">Fontes históricas e circulação cultural</div>
+          <div class="team-social">
+            <a href="#"><i class="fas fa-graduation-cap"></i></a>
+          </div>
+        </div>
+      </div>
+      <p style="text-align:center; margin-top:28px; color:#7A6A5A; font-size:0.95rem;">
+        <i class="fas fa-plus-circle" style="color:var(--terracota);"></i> Em breve, mais pesquisadores e estudantes serão integrados.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== PARCEIROS ===== -->
+  <section id="parceiros" class="section-dark" style="padding-bottom:40px;">
+    <div class="container">
+      <span class="section-tag">Parceiros</span>
+      <h2>Instituições <span class="highlight">Apoiadoras</span></h2>
+      <p class="subtitle">Grupos, laboratórios e agências que colaboram com o MARÉ.</p>
+    </div>
+    <div class="partners-carousel">
+      <div class="partners-track">
+        <span class="partner-item"><i class="fas fa-university"></i> UESC</span>
+        <span class="partner-item"><i class="fas fa-university"></i> CEAD</span>
+        <span class="partner-item"><i class="fas fa-flask"></i> CNPq</span>
+        <span class="partner-item"><i class="fas fa-book"></i> CAPES</span>
+        <span class="partner-item"><i class="fas fa-map-pin"></i> FAPESB</span>
+        <!-- repetição para efeito infinito -->
+        <span class="partner-item"><i class="fas fa-university"></i> UESC</span>
+        <span class="partner-item"><i class="fas fa-university"></i> UFBA</span>
+        <span class="partner-item"><i class="fas fa-flask"></i> CNPq</span>
+        <span class="partner-item"><i class="fas fa-book"></i> CAPES</span>
+        <span class="partner-item"><i class="fas fa-map-pin"></i> FAPESB</span>
+        <span class="partner-item"><i class="fas fa-landmark"></i> Museu de Arte</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== NOTÍCIAS ===== -->
+  <section id="noticias" class="section-light">
+    <div class="container">
+      <span class="section-tag">Notícias</span>
+      <h2>Atualizações do <span class="highlight">Grupo</span></h2>
+      <p class="subtitle">Fique por dentro das novidades do MARÉ.</p>
+      <div class="cards-grid">
+        <div class="card-modern">
+          <div class="icon"><i class="fas fa-newspaper"></i></div>
+          <h3>Lançamento do site</h3>
+          <p>O MARÉ agora tem seu portal institucional com todas as informações do grupo.</p>
+          <a href="#" class="btn-card">Leia mais <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="card-modern">
+          <div class="icon"><i class="fas fa-newspaper"></i></div>
+          <h3>Novo projeto aprovado</h3>
+          <p>Projeto sobre circulação cultural recebe financiamento da FAPESB.</p>
+          <a href="#" class="btn-card">Leia mais <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="card-modern">
+          <div class="icon"><i class="fas fa-newspaper"></i></div>
+          <h3>Parceria internacional</h3>
+          <p>MARÉ firma acordo com universidade angolana para pesquisa conjunta.</p>
+          <a href="#" class="btn-card">Leia mais <i class="fas fa-arrow-right"></i></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== EVENTOS ===== -->
+  <section id="eventos" class="section-dark">
+    <div class="container">
+      <span class="section-tag">Eventos</span>
+      <h2>Agenda <span class="highlight">Científica</span></h2>
+      <p class="subtitle">Palestras, workshops e encontros do MARÉ.</p>
+      <div class="cards-grid">
+        <div class="card-modern">
+          <div class="icon"><i class="fas fa-calendar-check"></i></div>
+          <h3>Seminário: Circulações Atlânticas</h3>
+          <p>Data: 10/08/2026 · Local: UESC</p>
+          <a href="#" class="btn-card">Ver detalhes <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="card-modern">
+          <div class="icon"><i class="fas fa-calendar-check"></i></div>
+          <h3>Workshop: Memória e Patrimônio</h3>
+          <p>Data: 25/08/2026 · Online</p>
+          <a href="#" class="btn-card">Ver detalhes <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="card-modern">
+          <div class="icon"><i class="fas fa-calendar-check"></i></div>
+          <h3>Lançamento de livro</h3>
+          <p>Data: 05/09/2026 · Auditório UESC</p>
+          <a href="#" class="btn-card">Ver detalhes <i class="fas fa-arrow-right"></i></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CONTATO ===== -->
+  <section id="contato" class="section-light">
+    <div class="container">
+      <span class="section-tag">Contato</span>
+      <h2>Fale com a <span class="highlight">MARÉ</span></h2>
+      <p class="subtitle">Entre em contato para parcerias, dúvidas ou sugestões.</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-top:40px;">
+        <div>
+          <h4 style="font-family:'Montserrat',sans-serif; color:var(--terracota);"><i class="fas fa-map-pin"></i> Endereço</h4>
+          <p>Universidade Estadual de Santa Cruz<br>Ilhéus, Bahia, Brasil</p>
+          <h4 style="font-family:'Montserrat',sans-serif; color:var(--terracota); margin-top:20px;"><i class="fas fa-envelope"></i> E-mail</h4>
+          <p>contato@mare.uesc.br</p>
+          <h4 style="font-family:'Montserrat',sans-serif; color:var(--terracota); margin-top:20px;"><i class="fas fa-phone"></i> Telefone</h4>
+          <p>+55 (73) 99999-9999</p>
+        </div>
+        <div>
+          <form style="display:flex; flex-direction:column; gap:16px;">
+            <input type="text" placeholder="Seu nome" style="padding:14px 20px; border-radius:12px; border:2px solid var(--bege); font-family:'Poppins',sans-serif; font-size:1rem;">
+            <input type="email" placeholder="Seu e-mail" style="padding:14px 20px; border-radius:12px; border:2px solid var(--bege); font-family:'Poppins',sans-serif; font-size:1rem;">
+            <textarea placeholder="Sua mensagem" rows="4" style="padding:14px 20px; border-radius:12px; border:2px solid var(--bege); font-family:'Poppins',sans-serif; font-size:1rem; resize:vertical;"></textarea>
+            <button style="background:var(--terracota); color:white; border:none; padding:14px 32px; border-radius:60px; font-weight:700; font-family:'Poppins',sans-serif; font-size:1rem; cursor:pointer; transition:background 0.3s;" onmouseover="this.style.background='#E6B83D'" onmouseout="this.style.background='var(--terracota)'">Enviar</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== RODAPÉ ===== -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <h4><i class="fas fa-water"></i> MARÉ - Circulações Atlânticas</h4>
+        <p class="footer-description">Grupo de Pesquisa certificado pelo CNPq, vinculado à Universidade Estadual de Santa Cruz (UESC).</p>
+        <div class="footer-social">
+          <a href="#"><i class="fab fa-twitter"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-youtube"></i></a>
+          <a href="#"><i class="fab fa-facebook"></i></a>
+        </div>
+      </div>
+      <div>
+        <h4>Navegação</h4>
+        <a onclick="navigateTo('top')">Início</a>
+        <a onclick="navigateTo('sobre')">Sobre</a>
+        <a onclick="navigateTo('linhas')">Linhas</a>
+        <a onclick="navigateTo('projetos')">Projetos</a>
+        <a onclick="navigateTo('publicacoes')">Publicações</a>
+      </div>
+      <div>
+        <h4>Recursos</h4>
+        <a onclick="navigateTo('equipe')">Equipe</a>
+        <a onclick="navigateTo('noticias')">Notícias</a>
+        <a onclick="navigateTo('eventos')">Eventos</a>
+        <a onclick="navigateTo('parceiros')">Parceiros</a>
+      </div>
+      <div>
+        <h4>Institucional</h4>
+        <a onclick="navigateTo('contato')">Contato</a>
+        <a href="#">Política de Privacidade</a>
+        <a href="#">Acessibilidade</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 MARÉ - Grupo de Pesquisa. <i class="fas fa-heart" style="color:var(--terracota);"></i> Resistência e memória.</span>
+      <span>Desenvolvido com curadoria científica internacional.</span>
+    </div>
+  </footer>
+
+  <!-- ===== SHADERS E WEBGL ===== -->
+  <script id="vertex-shader" type="x-shader/x-vertex">
+    attribute vec2 a_position;
+    void main() {
+      gl_Position = vec4(a_position, 0.0, 1.0);
+    }
+  </script>
+
+  <script id="fragment-shader" type="x-shader/x-fragment">
+    #ifdef GL_ES
+    precision mediump float;
+    #endif
+    uniform vec2 u_resolution;
+    uniform vec2 u_mouse;
+    uniform float u_time;
+
+    float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+    }
+
+    float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+                   mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+                   u.y);
+    }
+
+    float fbm(vec2 p) {
+        float v = 0.0;
+        float a = 0.5;
+        vec2 s = vec2(1.0);
+        for (float i = 0.0; i < 5.0; i++) {
+            v += a * noise(p * s);
+            s *= 2.0;
+            a *= 0.5;
+        }
+        return v;
+    }
+
+    float TIME_OFFSET = 0.0;
+    float t = TIME_OFFSET + u_time;
+
+    void main() {
+        vec2 st = gl_FragCoord.xy / u_resolution.xy * 2.0 - 1.0;
+        st.x *= u_resolution.x / u_resolution.y;
+        st *= 5.0;
+
+        vec2 pivot = vec2(0.0, 1.5);
+        float angle = t * 0.2;
+        float c = cos(angle);
+        float s = sin(angle);
+        vec2 offset = vec2(0.0, 10.5);
+
+        vec2 sunPos = pivot + vec2(
+            c * offset.x - s * offset.y,
+            s * offset.x + c * offset.y
+        );
+        float sunDist = length(st - sunPos);
+
+        float moonAngle = angle + 3.14159;
+        float mc = cos(moonAngle);
+        float ms = sin(moonAngle);
+        vec2 moonPos = pivot + vec2(
+            mc * offset.x - ms * offset.y,
+            ms * offset.x + mc * offset.y
+        );
+        float moonDist = length(st - moonPos);
+
+        float dayness = smoothstep(-1.5, 1.0, sunPos.y);
+        float sunriseSet = smoothstep(0.0, 1.0, 1.0 - abs(sunPos.y - 0.0) / 3.0) * (1.0 - dayness * 0.5);
+
+        float horizonBlend = pow(clamp(1.0 - st.y / 5.0, 0.0, 1.0), 2.0);
+        vec3 skyZenith  = mix(vec3(0.01, 0.01, 0.05), vec3(0.08, 0.25, 0.65), dayness);
+        vec3 skyHorizon = mix(vec3(0.04, 0.06, 0.10), mix(vec3(0.85, 0.45, 0.15), vec3(0.7, 0.85, 1.0), dayness), dayness + sunriseSet);
+        vec3 skyBase = mix(skyZenith, skyHorizon, horizonBlend);
+
+        vec2 stM = st;
+        stM.y += 2.5;
+
+        float ridgeA = fbm(vec2(stM.x * 0.2 + 0.3 + t * 0.03, 1.5)) * 12.9 - 2.18;
+        float aboveA  = stM.y - ridgeA;
+        float inA     = step(aboveA, 0.0);
+        float alphaA  = smoothstep(0.0, ridgeA, stM.y) * inA * step(0.0, stM.y);
+        vec3  mountainBaseA = mix(vec3(0.02, 0.02, 0.05), vec3(0.25, 0.28, 0.33), dayness);
+        vec3  rimA    = vec3(1.0, 0.6, 0.3) * smoothstep(0.08, 0.0, abs(aboveA)) * sunriseSet;
+        vec3  colA    = mountainBaseA + rimA;
+
+        float ridgeB = fbm(vec2(stM.x * 0.31 + 5.7 + t * 0.06, 3.2)) * 5.4 - 0.9;
+        float aboveB  = stM.y - ridgeB;
+        float inB     = step(aboveB, 0.0);
+        float alphaB  = smoothstep(0.0, ridgeB, stM.y) * inB * step(0.0, stM.y);
+        vec3  mountainBaseB = mix(vec3(0.015, 0.015, 0.04), vec3(0.2, 0.23, 0.28), dayness);
+        vec3  rimB    = vec3(1.0, 0.55, 0.25) * smoothstep(0.08, 0.0, abs(aboveB)) * sunriseSet;
+        vec3  colB    = mountainBaseB + rimB;
+
+        float ridgeC = fbm(vec2(stM.x * 0.47 + 11.3 + t * 0.12, 7.8)) * 2.9 - 0.55;
+        float aboveC  = stM.y - ridgeC;
+        float inC     = step(aboveC, 0.0);
+        float alphaC  = smoothstep(0.0, ridgeC, stM.y) * inC * step(0.0, stM.y);
+        vec3  mountainBaseC = mix(vec3(0.01, 0.01, 0.03), vec3(0.15, 0.18, 0.22), dayness);
+        vec3  rimC    = vec3(1.0, 0.5, 0.2) * smoothstep(0.08, 0.0, abs(aboveC)) * sunriseSet;
+        vec3  colC    = mountainBaseC + rimC;
+
+        vec2 skySt = st;
+        float minStarDist = 100.0;
+        for (float i = 0.0; i < 50.0; i++) {
+            vec2 seed = vec2(i * 127.1, i * 311.7);
+            vec2 starPos = vec2(
+                hash(seed) * 60.0 - 40.0,
+                hash(seed + vec2(17.3)) * 6.0 - 1.0
+            );
+            float d = length(skySt - starPos);
+            minStarDist = min(minStarDist, d);
+        }
+        float stars = 0.005 / (minStarDist + 0.015);
+
+        st += vec2(0.0, 5.0);
+        float l = 0.0;
+        for (float i = 0.0; i < 20.0; i++) {
+            float wave = sin(st.x * 0.3 + t + i * 0.9) * sin(t * i * 0.1 + noise(st));
+            float dist = abs(st.y + wave - i * 0.1);
+            float glow = 0.015 / (dist + 0.08);
+            l += glow;
+        }
+
+        vec3 waterBase = mix(skyBase * 0.6, vec3(0.080,0.790,0.653), sunriseSet + dayness * 0.3);
+        vec3 waterLines = mix(vec3(0.272,0.454,0.635), vec3(1.0, 0.85, 0.5), dayness);
+        vec3 waterCol = waterBase + waterLines * l * 0.35;
+
+        float waterMask = smoothstep(0.0, 0.3, l);
+
+        vec3 col = skyBase;
+
+        float mountainMask = max(max(inA, inB), inC);
+        float starMask = (1.0 - dayness) * (1.0 - mountainMask);
+        col += vec3(0.9, 0.95, 1.0) * stars * 5.0 * starMask;
+
+        float moonDisc = 1.0 - smoothstep(0.2, 0.25, moonDist);
+        float moonHalo = 0.05 / (moonDist + 0.3);
+        col += vec3(0.8, 0.87, 1.0) * (moonDisc + moonHalo) * (1.0 - dayness);
+
+        float sunDisc = 1.0 - smoothstep(0.3, 0.35, sunDist);
+        float sunHalo = 0.15 / (sunDist + 0.3);
+        col += vec3(1.0, 0.95, 0.6) * (sunDisc * 2.0 + sunHalo) * dayness;
+        col += vec3(1.0, 0.4, 0.1) * sunriseSet * 0.4 / (sunDist + 1.0);
+
+        col = mix(col, waterCol, waterMask);
+
+        col = mix(col, colA, alphaA);
+        col = mix(col, colB, alphaB);
+        col = mix(col, colC, alphaC);
+
+        col = mix(col, waterCol, waterMask);
+
+        gl_FragColor = vec4(col, 1.0);
+    }
+  </script>
+
+  <!-- ===== JAVASCRIPT PRINCIPAL ===== -->
+  <script>
+    (function() {
+      const canvas = document.getElementById('glcanvas');
+      const gl = canvas.getContext('webgl');
+
+      function resizeCanvas() {
+        const devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.floor(window.innerWidth * devicePixelRatio);
+        const h = Math.floor(window.innerHeight * devicePixelRatio);
+        canvas.width = w;
+        canvas.height = h;
+        gl.viewport(0, 0, w, h);
+        canvas.style.width = window.innerWidth + "px";
+        canvas.style.height = window.innerHeight + "px";
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function getShaderSource(id) {
+        return document.getElementById(id).textContent;
+      }
+
+      function createShader(gl, type, source) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          console.error('Shader compile error:', gl.getShaderInfoLog(shader));
+          gl.deleteShader(shader);
+          return null;
+        }
+        return shader;
+      }
+
+      function createProgram(gl, vertexShader, fragmentShader) {
+        const program = gl.createProgram();
+        gl.attachShader(program, vertexShader);
+        gl.attachShader(program, fragmentShader);
+        gl.linkProgram(program);
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+          console.error('Program link error:', gl.getProgramInfoLog(program));
+          return null;
+        }
+        return program;
+      }
+
+      const vertexShader = createShader(gl, gl.VERTEX_SHADER, getShaderSource('vertex-shader'));
+      const fragmentShader = createShader(gl, gl.FRAGMENT_SHADER, getShaderSource('fragment-shader'));
+      const program = createProgram(gl, vertexShader, fragmentShader);
+
+      if (!program) {
+        console.error('Failed to create WebGL program.');
+        return;
+      }
+
+      const positionBuffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+      const positions = [-1,-1, 1,-1, -1,1, 1,1];
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
+
+      const positionLocation = gl.getAttribLocation(program, 'a_position');
+      gl.enableVertexAttribArray(positionLocation);
+      gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
+
+      gl.useProgram(program);
+
+      const resolutionLocation = gl.getUniformLocation(program, 'u_resolution');
+      const timeLocation = gl.getUniformLocation(program, 'u_time');
+      const mouseLocation = gl.getUniformLocation(program, 'u_mouse');
+
+      function updateMouse(e) {
+        gl.uniform2f(mouseLocation, e.clientX, window.innerHeight - e.clientY);
+      }
+      window.addEventListener('mousemove', updateMouse);
+      gl.uniform2f(mouseLocation, 0, 0);
+
+      function render(time) {
+        gl.uniform2f(resolutionLocation, canvas.width, canvas.height);
+        gl.uniform1f(timeLocation, time * 0.001);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        requestAnimationFrame(render);
+      }
+
+      requestAnimationFrame(render);
+      setTimeout(resizeCanvas, 100);
+    })();
+
+    // ===== NAVEGAÇÃO SPA =====
+    function toggleMenu() {
+      document.getElementById('navLinks').classList.toggle('open');
+    }
+
+    function navigateTo(target) {
+      const nav = document.getElementById('navLinks');
+      nav.classList.remove('open');
+
+      if (target === 'top') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.querySelectorAll('.nav-links a[data-section]').forEach(link => {
+          link.classList.toggle('active', link.getAttribute('data-section') === 'top');
+        });
+        if (history.pushState) history.pushState(null, '', '#');
+        return;
+      }
+
+      const section = document.getElementById(target);
+      if (section) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.querySelectorAll('.nav-links a[data-section]').forEach(link => {
+          link.classList.toggle('active', link.getAttribute('data-section') === target);
+        });
+        if (history.pushState) history.pushState(null, '', '#' + target);
+      }
+    }
+
+    window.addEventListener('scroll', function() {
+      const navbar = document.getElementById('navbar');
+      navbar.classList.toggle('scrolled', window.scrollY > 50);
+
+      const scrollY = window.scrollY + 120;
+      const sections = document.querySelectorAll('section[id]');
+      let current = 'top';
+      sections.forEach(section => {
+        const top = section.offsetTop;
+        const height = section.offsetHeight;
+        const id = section.getAttribute('id');
+        if (scrollY >= top && scrollY < top + height) current = id;
+      });
+      if (scrollY < 100) current = 'top';
+      document.querySelectorAll('.nav-links a[data-section]').forEach(link => {
+        link.classList.toggle('active', link.getAttribute('data-section') === current);
+      });
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const reveals = document.querySelectorAll('.reveal');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('active');
+          }
+        });
+      }, { threshold: 0.15 });
+      reveals.forEach(el => observer.observe(el));
+      reveals.forEach(el => {
+        if (el.getBoundingClientRect().top < window.innerHeight) {
+          el.classList.add('active');
+        }
+      });
+
+      const publications = [
+        { title: 'Circulações atlânticas e identidades diaspóricas', meta: 'Laila Brichta, 2024', type: 'artigo' },
+        { title: 'Arte e resistência nas rotas do Atlântico Sul', meta: 'Autor A, 2025', type: 'artigo' },
+        { title: 'Atlântico Negro: Cultura e Política', meta: 'Editora X, 2024', type: 'livro' },
+        { title: 'Movimentos sociais na América Latina', meta: 'Capítulo em livro, 2025', type: 'capitulo' },
+        { title: 'Memória e patrimônio afro-brasileiro', meta: 'Tese de Doutorado, 2024', type: 'tese' },
+        { title: 'Políticas de reconhecimento no Brasil contemporâneo', meta: 'Dissertação, 2025', type: 'tese' },
+      ];
+
+      const pubList = document.getElementById('pubList');
+
+      function renderPublications(filter = 'all') {
+        const filtered = filter === 'all' ? publications : publications.filter(p => p.type === filter);
+        pubList.innerHTML = filtered.map(p => `
+          <div class="pub-item">
+            <div class="info">
+              <span class="title">${p.title}</span>
+              <span class="meta">${p.meta}</span>
+            </div>
+            <span class="badge">${p.type}</span>
+          </div>
+        `).join('');
+
+        if (filtered.length === 0) {
+          pubList.innerHTML = `<p style="padding:20px; text-align:center; color:#7A6A5A;">Nenhuma publicação encontrada nesta categoria.</p>`;
+        }
+      }
+
+      renderPublications('all');
+
+      document.querySelectorAll('.pub-filters button').forEach(btn => {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.pub-filters button').forEach(b => b.classList.remove('active'));
+          this.classList.add('active');
+          renderPublications(this.dataset.filter);
+        });
+      });
+
+      if (window.location.hash) {
+        const id = window.location.hash.replace('#', '');
+        if (id) setTimeout(() => navigateTo(id), 300);
+      }
+    });
+
+    window.addEventListener('popstate', function() {
+      const hash = window.location.hash.replace('#', '');
+      if (hash) {
+        const target = document.getElementById(hash);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+  </script>
+</body>
+</html>
