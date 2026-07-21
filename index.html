@@ -101,7 +101,7 @@
       margin-bottom: 1rem;
     }
 
-    /* ===== SEÇÕES COM FUNDO TRANSLÚCIDO (MAIS CLARO E SEM DESFOQUE) ===== */
+    /* ===== SEÇÕES COM FUNDO TRANSLÚCIDO ===== */
     section {
       padding: 100px 0 80px;
       position: relative;
@@ -113,8 +113,8 @@
     }
 
     .section-light {
-      background: rgba(255, 255, 255, 0.45); /* mais transparente */
-      backdrop-filter: blur(2px); /* desfoque mínimo */
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(2px);
       -webkit-backdrop-filter: blur(2px);
       border-bottom: 1px solid rgba(255,255,255,0.3);
     }
@@ -157,7 +157,7 @@
       color: #ddd;
     }
 
-    /* ===== HERO ===== */
+    /* ===== HERO COM TÍTULO ===== */
     .hero {
       height: 100vh;
       min-height: 500px;
@@ -167,10 +167,48 @@
       position: relative;
       z-index: 0;
       background: transparent;
-      pointer-events: none;
+      pointer-events: none; /* permite que o mouse passe para o canvas se quiser interação */
     }
     .hero * {
-      pointer-events: auto;
+      pointer-events: auto; /* os elementos dentro do hero podem ser clicados, se necessário */
+    }
+
+    .hero-content {
+      text-align: center;
+      max-width: 900px;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    }
+
+    .hero-content h1 {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      line-height: 1.1;
+      color: #fff;
+      text-shadow: 0 4px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .mare-destaque {
+      font-size: 5rem;
+      color: var(--terracota);
+      display: block;
+      letter-spacing: 4px;
+      text-shadow: 0 0 30px rgba(196, 90, 60, 0.4);
+    }
+
+    .subtitulo-hero {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.95);
+      display: block;
+      margin-top: 8px;
+      letter-spacing: 1px;
+      text-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
     }
 
     /* ===== NAVBAR ===== */
@@ -791,6 +829,10 @@
         height: 60vh;
       }
 
+      .mare-destaque { font-size: 3.5rem; }
+      .subtitulo-hero { font-size: 1.3rem; }
+      .hero-content { padding: 16px; border-radius: 16px; }
+
       h2 { font-size: 2.2rem; }
       .stats-grid { grid-template-columns: 1fr 1fr; }
       .cards-grid { grid-template-columns: 1fr 1fr; }
@@ -806,6 +848,9 @@
       .team-grid { grid-template-columns: 1fr; }
       .stats-grid { grid-template-columns: 1fr; }
       .hero { min-height: 300px; height: 50vh; }
+      .mare-destaque { font-size: 2.8rem; }
+      .subtitulo-hero { font-size: 1.0rem; }
+      .hero-content { padding: 12px; }
     }
   </style>
 </head>
@@ -835,9 +880,14 @@
     </ul>
   </nav>
 
-  <!-- ===== HERO - SEM TEXTO (apenas para exibir o canvas) ===== -->
+  <!-- ===== HERO COM TÍTULO ===== -->
   <section class="hero" id="top">
-    <!-- O canvas aparece como fundo; nenhum texto necessário -->
+    <div class="hero-content">
+      <h1>
+        <span class="mare-destaque">MARÉ</span>
+        <span class="subtitulo-hero">Circulações Atlânticas: História, Cultura e Política nas Américas e Áfricas</span>
+      </h1>
+    </div>
   </section>
 
   <!-- ===== SOBRE ===== -->
@@ -1234,33 +1284,29 @@
         vec3 skyHorizon = mix(vec3(0.04, 0.06, 0.10), mix(vec3(0.85, 0.45, 0.15), vec3(0.7, 0.85, 1.0), dayness), dayness + sunriseSet);
         vec3 skyBase = mix(skyZenith, skyHorizon, horizonBlend);
 
-        vec2 stM = st;
-        stM.y += 2.5;
+        // ===== PRAIA =====
+        float praiaMask = smoothstep(-3.5, -2.2, st.y) * (1.0 - smoothstep(-1.5, -0.5, st.y));
+        vec3 praiaColor = vec3(0.78, 0.70, 0.50);
+        float areiaNoise = noise(st * 8.0 + vec2(1.7, 3.2));
+        praiaColor = mix(praiaColor, praiaColor * 1.1, areiaNoise * 0.3);
+        praiaColor += vec3(0.03, 0.02, -0.01) * noise(st * 15.0 + vec2(5.0, 9.0));
 
-        float ridgeA = fbm(vec2(stM.x * 0.2 + 0.3 + t * 0.03, 1.5)) * 12.9 - 2.18;
-        float aboveA  = stM.y - ridgeA;
-        float inA     = step(aboveA, 0.0);
-        float alphaA  = smoothstep(0.0, ridgeA, stM.y) * inA * step(0.0, stM.y);
-        vec3  mountainBaseA = mix(vec3(0.02, 0.02, 0.05), vec3(0.25, 0.28, 0.33), dayness);
-        vec3  rimA    = vec3(1.0, 0.6, 0.3) * smoothstep(0.08, 0.0, abs(aboveA)) * sunriseSet;
-        vec3  colA    = mountainBaseA + rimA;
+        // ===== MAR =====
+        vec2 stWater = st + vec2(0.0, 5.0);
+        float l = 0.0;
+        for (float i = 0.0; i < 20.0; i++) {
+            float wave = sin(stWater.x * 0.3 + t + i * 0.9) * sin(t * i * 0.1 + noise(stWater));
+            float dist = abs(stWater.y + wave - i * 0.1);
+            float glow = 0.015 / (dist + 0.08);
+            l += glow;
+        }
 
-        float ridgeB = fbm(vec2(stM.x * 0.31 + 5.7 + t * 0.06, 3.2)) * 5.4 - 0.9;
-        float aboveB  = stM.y - ridgeB;
-        float inB     = step(aboveB, 0.0);
-        float alphaB  = smoothstep(0.0, ridgeB, stM.y) * inB * step(0.0, stM.y);
-        vec3  mountainBaseB = mix(vec3(0.015, 0.015, 0.04), vec3(0.2, 0.23, 0.28), dayness);
-        vec3  rimB    = vec3(1.0, 0.55, 0.25) * smoothstep(0.08, 0.0, abs(aboveB)) * sunriseSet;
-        vec3  colB    = mountainBaseB + rimB;
+        vec3 waterBase = mix(skyBase * 0.6, vec3(0.080, 0.790, 0.653), sunriseSet + dayness * 0.3);
+        vec3 waterLines = mix(vec3(0.272, 0.454, 0.635), vec3(1.0, 0.85, 0.5), dayness);
+        vec3 waterCol = waterBase + waterLines * l * 0.35;
+        float waterMask = smoothstep(0.0, 0.3, l);
 
-        float ridgeC = fbm(vec2(stM.x * 0.47 + 11.3 + t * 0.12, 7.8)) * 2.9 - 0.55;
-        float aboveC  = stM.y - ridgeC;
-        float inC     = step(aboveC, 0.0);
-        float alphaC  = smoothstep(0.0, ridgeC, stM.y) * inC * step(0.0, stM.y);
-        vec3  mountainBaseC = mix(vec3(0.01, 0.01, 0.03), vec3(0.15, 0.18, 0.22), dayness);
-        vec3  rimC    = vec3(1.0, 0.5, 0.2) * smoothstep(0.08, 0.0, abs(aboveC)) * sunriseSet;
-        vec3  colC    = mountainBaseC + rimC;
-
+        // ===== ESTRELAS =====
         vec2 skySt = st;
         float minStarDist = 100.0;
         for (float i = 0.0; i < 50.0; i++) {
@@ -1274,24 +1320,10 @@
         }
         float stars = 0.005 / (minStarDist + 0.015);
 
-        st += vec2(0.0, 5.0);
-        float l = 0.0;
-        for (float i = 0.0; i < 20.0; i++) {
-            float wave = sin(st.x * 0.3 + t + i * 0.9) * sin(t * i * 0.1 + noise(st));
-            float dist = abs(st.y + wave - i * 0.1);
-            float glow = 0.015 / (dist + 0.08);
-            l += glow;
-        }
-
-        vec3 waterBase = mix(skyBase * 0.6, vec3(0.080,0.790,0.653), sunriseSet + dayness * 0.3);
-        vec3 waterLines = mix(vec3(0.272,0.454,0.635), vec3(1.0, 0.85, 0.5), dayness);
-        vec3 waterCol = waterBase + waterLines * l * 0.35;
-
-        float waterMask = smoothstep(0.0, 0.3, l);
-
+        // ===== COMPOSIÇÃO FINAL =====
         vec3 col = skyBase;
 
-        float mountainMask = max(max(inA, inB), inC);
+        float mountainMask = 0.0;
         float starMask = (1.0 - dayness) * (1.0 - mountainMask);
         col += vec3(0.9, 0.95, 1.0) * stars * 5.0 * starMask;
 
@@ -1305,12 +1337,10 @@
         col += vec3(1.0, 0.4, 0.1) * sunriseSet * 0.4 / (sunDist + 1.0);
 
         col = mix(col, waterCol, waterMask);
+        col = mix(col, praiaColor, praiaMask);
 
-        col = mix(col, colA, alphaA);
-        col = mix(col, colB, alphaB);
-        col = mix(col, colC, alphaC);
-
-        col = mix(col, waterCol, waterMask);
+        float espuma = smoothstep(0.02, 0.0, abs(st.y + 2.0)) * 0.5;
+        col += vec3(1.0, 0.95, 0.9) * espuma * (1.0 - waterMask);
 
         gl_FragColor = vec4(col, 1.0);
     }
